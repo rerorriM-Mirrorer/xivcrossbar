@@ -51,6 +51,11 @@ function M.resolve(action,state,spells)
     return M.summon_toggle(action,state) or M.pet_toggle(action,state)
         or require('libs/trust_actions').resolve(action,state.trust or {},spells)
 end
+-- Key of the avatar or spirit name, or nil for any other pet.
+function M.summon_key(name)
+    local k=key(name)
+    return (avatars[k] or spirits[k]) and k or nil
+end
 function M.is_release(action)
     return action and (action.trust_dismiss or ((action.type=='pet' or action.type=='ja') and key(action.action)=='release'))
 end

@@ -870,7 +870,9 @@ function player:dispatch_action(action)
 
     -- switch to avatars bar if it exists
     -- TODO: Check if this is redundant, Aliekber mentioned he wanted to implement this at some point
-	if action.type == 'ma' and avatar_names:contains(action.action:capitalize()) then
+	-- A (2026-12-03): with AvatarSets on, libs/avatar_sets switches once the
+	-- summon is confirmed out; this older switch-on-cast runs only when it is off.
+	if action.type == 'ma' and not self.avatar_sets_follow and avatar_names:contains(action.action:capitalize()) then
 		local env = nil
 		local abil_name_lc = action.action:lower()
         abil_name_lc = abil_name_lc:gsub("%s+","") -- TODO: removes whitespace, is there a more readable way of doing this, e.g. "trim" or something? If not, make a helper library for this.

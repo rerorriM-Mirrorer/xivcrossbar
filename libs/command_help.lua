@@ -15,6 +15,7 @@ local topics = {
         {'sharedset [on|off]', 'Show or hide the Shared set in set lists (saved). Shoulder banks keep using it.'},
         {'crossbars [3|4|5|6]', 'Set the crossbar count and reload. Five shares the combined crossbar and keeps both double taps.'},
         {'jobsets', 'Create missing category sets for the current job combination.'},
+        {'avatarsets [on|off] | return <set> | delay <s>', 'The set follows the avatar or spirit once it is out; release or death returns to job-default (saved).'},
     },
     bindings = {
         title = 'Slot Bindings',

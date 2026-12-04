@@ -1776,6 +1776,26 @@ windower.register_event('addon command', function(command, ...)
             tostring(ui.label_menu_lift), ui.edit_glow_enabled and 'ON' or 'OFF', tostring(ui.edit_glow_alpha)))
         ui_dirty = true
         return
+    elseif command == 'avatarsets' then
+        -- A (2026-12-03): avatarsets on|off | return <set> | delay <seconds 0-5>.
+        local mode = type((...)) == 'string' and (...):lower() or nil
+        local value = select(2, ...)
+        if mode == 'on' or mode == 'off' then settings.AvatarSets = mode == 'on'
+        elseif mode == nil then settings.AvatarSets = settings.AvatarSets == false
+        elseif mode == 'return' and value then settings.AvatarReturnSet = kebab_casify(table.concat({select(2, ...)}, ' '))
+        elseif mode == 'delay' and tonumber(value) and tonumber(value) >= 0 and tonumber(value) <= 5 then
+            settings.AvatarReturnDelay = tonumber(value)
+        else
+            chat_format.say(123, '[XIVCrossbar] Use //xb avatarsets on|off | return <set> | delay <seconds 0-5>.')
+            return
+        end
+        config.save(settings)
+        local target = settings.AvatarReturnSet or 'job-default'
+        local missing = player.hotbar and not player.hotbar[target] and ' (not in this job; falls back to job-default)' or ''
+        chat_format.say(207, ('[XIVCrossbar] Avatar sets %s: return to %s%s after %.2f s.'):format(
+            settings.AvatarSets == false and 'OFF' or 'ON', target, missing,
+            tonumber(settings.AvatarReturnDelay) or .3))
+        return
     elseif command == 'editbreath' then
         -- A (2026-11-22): the selected slot's edit glow breathes.
         -- editbreath on|off, or editbreath <seconds per breath> [extra alpha].
@@ -3384,6 +3404,44 @@ end
 
 -- ON PRERENDER
 local next_identity_retry = 0
+-- A (2026-12-03): the set follows the avatar/spirit actually out
+-- (libs/avatar_sets). Settings: AvatarSets (default on), AvatarReturnSet
+-- (default job-default), AvatarReturnDelay (s, default .3).
+local avatar_sets = require('libs/avatar_sets')
+local avatar_watch = avatar_sets.new(require('socket').gettime)
+local avatar_next_check = 0
+function avatar_sets_tick()
+    local enabled = settings.AvatarSets ~= false
+    player.avatar_sets_follow = enabled
+    if not enabled or not xivcrossbar.ready or restart_pending then return end
+    local now = profile_clock()
+    if now < avatar_next_check then return end
+    avatar_next_check = now + .1
+    local actor = windower.ffxi.get_player()
+    local info = windower.ffxi.get_info()
+    if not actor or not info or not info.logged_in or not player.hotbar then return end
+    local pet = windower.ffxi.get_mob_by_target('pet')
+    local summon = pet and (pet.hpp == nil or pet.hpp > 0)
+        and require('libs/pet_actions').summon_key(pet.name) or ''
+    local delay = tonumber(settings.AvatarReturnDelay)
+    avatar_sets.return_delay = delay and delay >= 0 and delay <= 5 and delay or .3
+    local set, reason = avatar_watch:step({
+        summon = summon,
+        hotbar = player.hotbar,
+        active = player.hotbar_settings.active_environment,
+        context = tostring(actor.id)..':'..tostring(actor.main_job_id)..':'..tostring(actor.sub_job_id),
+        blocked = crossbar_menu_open(),
+        holding = player.summon_swap ~= nil and player.summon_swap.pending ~= nil,
+        return_set = settings.AvatarReturnSet and kebab_casify(settings.AvatarReturnSet) or nil,
+    })
+    if set then
+        player.temp_switch_previous_env = nil
+        set_active_environment(set)
+        ui_dirty = true
+        if diagnostic then diagnostic:record('AVATARSET', ('%s -> %s'):format(tostring(reason), set)) end
+    end
+end
+
 windower.register_event('prerender',function()
     -- Frames, rather than repeated native getters, control caption settling.
     require('ui/text_measure').begin_frame()
@@ -3391,6 +3449,7 @@ windower.register_event('prerender',function()
     diagnostic:tick(input_context())
     -- A (2026-11-22): remember when chat was last open (libs/chat_enter_grace).
     do local chat_info = windower.ffxi.get_info(); chat_enter:observe(chat_info and chat_info.chat_open) end
+    avatar_sets_tick()
     if not restart_pending and profile_clock() >= next_identity_retry then
         next_identity_retry = profile_clock() + .25
         check_profile_ready()
