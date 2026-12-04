@@ -1067,6 +1067,15 @@ are never switched under you; the change waits until they close.
 //xb avatarsets on|off | return <set> | delay <seconds>. With it off, the old
 switch-on-cast comes back. Lua simulation only; live testing pending.
 
+2026-12-04: Hide sets. Each set can be shown (everywhere), chooser (in the
+Options set chooser and its D-pad, but skipped by L2>L1 / R2>R1 cycling) or
+hidden (in neither). Hidden sets still work from Switch slots, the avatar
+auto-switch and //xb bar, and they all show again while the edit menu is open
+so you can still edit them. The ability sets //xb jobsets makes (White Magic,
+Rage, Ward, Pet and so on) are hidden unless you show them.
+//xb sethide lists this job; //xb sethide <set> hidden|chooser|shown|default;
+//xb sethide abilities on|off. Lua simulation only; live testing pending.
+
 2026-11-21: Default-set text covers. In the menu, a slot that shows an action
 inherited from a default set now says which one in amber text with a black
 outline, centred like a recast timer: ALL (All Jobs Default), JOB (Job

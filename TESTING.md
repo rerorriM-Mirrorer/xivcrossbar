@@ -1,3 +1,25 @@
+## Current Development Status — 2026-12-04 (America/Chicago), hide sets from chooser and cycling
+
+**Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/set-visibility-20261203` (from `feat/avatar-sets-20261203@1eed85b`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203@1eed85b` -> `feat/set-visibility-20261203`. installed_base: `4794fb5` (Live: Test4). Test5-7 install not confirmed, so Test8 is cumulative since `4794fb5`.
+
+**Request (A, 2026-12-03):** hidden sets completely gone from the chooser; auto-made per-job ability sets hidden by default. (There was no earlier hide setting: `//xb jobsets` only creates those sets; only Basic and Shared had show/hide.)
+
+**Changes (Verified, read this session)**
+- `libs/set_visibility.lua` (new): modes shown | chooser | hidden; saved string `SetVisibility` ("key:mode,..."); `mode()` = own entry, else hidden for ability sets while `HideAbilitySets` ~= false, else shown; `allowed(mode, purpose)` with purpose chooser|cycle.
+- `libs/job_crossbars.lua`: `is_ability_set(key)` (keys //xb jobsets creates).
+- `environment_chooser.lua`: `get_player_environments(hotbar, purpose)` skips sets `self.visible(key, purpose)` rejects. Chooser list, its D-pad and get_next/prev use purpose chooser.
+- `xivcrossbar.lua`: `env_chooser.visible` set after setup; returns true for every set while the edit menu is open (`action_binder.is_hidden` false). L2>L1 / R2>R1 personal cycling passes purpose cycle. `//xb sethide` (list), `//xb sethide <set> hidden|chooser|shown|default`, `//xb sethide abilities on|off`. Version `0.4.0-beta1.20261204.sethide-test8`.
+- `libs/command_help.lua`: two sethide lines.
+- Tests: `tests/set_visibility.lua`.
+
+**Tunables/settings:** `SetVisibility` "" (all shown), `HideAbilitySets` on.
+
+**Checks run (host):** Lua 5.1 `loadstring` (lupa) on changed .lua: OK. `python3 tests/run_lua.py tests/<each>.lua`: 84 pass, `profile_lifecycle` fails (KNOWN_FAILS).
+
+**Live:** none. **Pending:** Test8 checklist (and Test7). **Next:** R1+touchpad `input /heal`; L2+R2+Share/Options jump sets.
+
+---
+
 ## Current Development Status — 2026-12-03 (America/Chicago), avatar sets follow the summon
 
 **Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/avatar-sets-20261203` (from `feat/edit-transition-20261121@1493bd8`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203`. installed_base: `4794fb5` (Live: Test4). Test5/Test6 install not confirmed, so Test7 is cumulative since `4794fb5` and includes Test5 and Test6.
