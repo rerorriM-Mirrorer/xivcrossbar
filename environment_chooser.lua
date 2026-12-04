@@ -226,7 +226,11 @@ function env_chooser:get_default_active_environment(player_hotbar, startup, hide
     end
 end
 
-function env_chooser:get_player_environments(player_hotbar)
+-- purpose: 'chooser' (default; Options list and its D-pad) or 'cycle'
+-- (L2>L1 / R2>R1). self.visible(key, purpose), set by xivcrossbar, applies
+-- per-set visibility (libs/set_visibility); nil = every set listed.
+function env_chooser:get_player_environments(player_hotbar, purpose)
+    purpose = purpose or 'chooser'
     local environments = L{}
     local non_defaults = L{}
     local default = nil
@@ -239,6 +243,8 @@ function env_chooser:get_player_environments(player_hotbar)
         environment = {key=kebab_name, name=environment.name or environment_name}
         if (kebab_name == 'basic' and self.theme.use_basic_set == false) then
             -- hidden (UseBasicSet off)
+        elseif self.visible and not self.visible(kebab_name, purpose) then
+            -- hidden (//xb sethide)
         elseif (not default_hotbars[kebab_name]) then
             non_defaults:append(environment)
         elseif (kebab_name == 'default') then

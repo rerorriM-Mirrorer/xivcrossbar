@@ -40,6 +40,11 @@ function M.available(player,spells,known)
     end
     return out
 end
+-- True for a key //xb jobsets can create (White Magic, Rage, Pet, ...).
+function M.is_ability_set(key)
+    for _,d in ipairs(defs) do if d.key==key then return true end end
+    return false
+end
 function M.ensure(hotbar,player,spells,known,count)
     local added = 0
     for _,d in ipairs(M.available(player,spells,known)) do

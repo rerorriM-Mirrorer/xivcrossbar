@@ -935,6 +935,13 @@ function initialize(server_id, expected_name, expected_id)
 
     consumables:setup()
     env_chooser:setup(theme_options, set_display_name)
+    -- A (2026-12-03): per-set visibility (//xb sethide). While the edit menu
+    -- is open every set is listed, so hidden sets can still be edited.
+    env_chooser.visible = function(key, purpose)
+        if action_binder and not action_binder.is_hidden then return true end
+        local set_visibility = require('libs/set_visibility')
+        return set_visibility.allowed(set_visibility.mode(settings, key), purpose)
+    end
     env_chooser:set_anchor(ui:get_set_chooser_anchor())
     gamepad_converter:setup(theme_options.button_layout)
 
@@ -1657,6 +1664,48 @@ windower.register_event('addon command', function(command, ...)
         require('ui/menu_background').deep_fade = on
         chat_format.say(207, '[XIVCrossbar] Menu background fade: ' .. (on and 'ON (deeper at the bottom)' or 'OFF') ..
             '. Shown from the next menu screen.')
+        return
+    elseif command == 'sethide' then
+        -- A (2026-12-03): sethide | sethide abilities on|off |
+        -- sethide <set> hidden|chooser|shown|default (set names may have spaces).
+        local set_visibility = require('libs/set_visibility')
+        local args = {...}
+        local mode = args[#args] and tostring(args[#args]):lower() or nil
+        local say = function(text) chat_format.say(207, '[XIVCrossbar] ' .. text) end
+        if #args == 0 then
+            local lines = {}
+            local keys = {}
+            for key in pairs(player.hotbar or {}) do keys[#keys + 1] = key end
+            table.sort(keys)
+            for _, key in ipairs(keys) do
+                local m, own = set_visibility.mode(settings, key)
+                if m ~= 'shown' or own then lines[#lines + 1] = key .. ' ' .. m .. (own and '' or ' (ability set default)') end
+            end
+            say('Ability sets ' .. (settings.HideAbilitySets == false and 'SHOWN' or 'HIDDEN') .. ' by default. '
+                .. (#lines > 0 and ('This job: ' .. table.concat(lines, ', ') .. '.') or 'Every set in this job is shown.'))
+            say('Use //xb sethide <set> hidden|chooser|shown|default, or //xb sethide abilities on|off.')
+            return
+        end
+        if #args == 2 and tostring(args[1]):lower() == 'abilities' and (mode == 'on' or mode == 'off') then
+            settings.HideAbilitySets = mode == 'on'
+            config.save(settings)
+            ui_dirty = true
+            say('Ability sets ' .. (mode == 'on' and 'HIDDEN' or 'SHOWN') .. ' by default.')
+            return
+        end
+        if #args < 2 or not (set_visibility.modes[mode] or mode == 'default') then
+            chat_format.say(123, '[XIVCrossbar] Use //xb sethide <set> hidden|chooser|shown|default, or //xb sethide abilities on|off.')
+            return
+        end
+        local key = kebab_casify(table.concat(args, ' ', 1, #args - 1))
+        set_visibility.set(settings, key, mode)
+        config.save(settings)
+        ui_dirty = true
+        local now = set_visibility.mode(settings, key)
+        local where = ({hidden = 'hidden from the set chooser and trigger cycling',
+            chooser = 'in the set chooser only, skipped by trigger cycling',
+            shown = 'shown everywhere'})[now]
+        say(key .. ': ' .. where .. '.' .. ((player.hotbar and not player.hotbar[key]) and ' (No set by that name in this job.)' or ''))
         return
     elseif command == 'basicset' or command == 'sharedset' then
         -- A (2026-11-21): show or hide Basic / Shared in the set lists
@@ -3020,7 +3069,7 @@ local function route_controller_message(dik, pressed, chord, seq, handoff_press)
         and ((dik==89 and transport.down[87] and not transport.down[88] and not transport.down[90])
         or (dik==90 and transport.down[88] and not transport.down[87] and not transport.down[89])) then
         for slot_dik=59,68 do if transport.down[slot_dik] then return 'set-cycle-blocked',context end end
-        local destination=require('libs/personal_controls').cycle(env_chooser:get_player_environments(player.hotbar),
+        local destination=require('libs/personal_controls').cycle(env_chooser:get_player_environments(player.hotbar,'cycle'),
             player.hotbar_settings.active_environment,dik==89 and -1 or 1,player.hotbar)
         if destination then set_active_environment(destination) end
         if edit_menu then action_binder:consume_trigger_gesture(); ui_dirty = true end
