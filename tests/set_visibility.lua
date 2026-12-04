@@ -61,4 +61,19 @@ for _ = 1, 6 do key = pc.cycle(chooser:get_player_environments(bars, 'cycle'), k
 editing = true
 list = keys(chooser:get_player_environments(bars))
 assert(list.ifrit and list['white-magic'], 'edit menu lists hidden sets')
+-- Summoned: listed and cycled only while that summon is out.
+editing = false
+assert(vis.allowed('summoned', 'chooser', 'garuda', 'garuda') and vis.allowed('summoned', 'cycle', 'garuda', 'garuda'))
+assert(not vis.allowed('summoned', 'chooser', 'garuda', nil) and not vis.allowed('summoned', 'cycle', 'garuda', 'ifrit'))
+assert(vis.allowed('summoned', 'cycle', 'cait-sith', 'caitsith'), 'dashed set names match')
+vis.set(settings, 'garuda', 'summoned'); vis.set(settings, 'ifrit', 'summoned')
+assert(vis.parse(settings.SetVisibility).garuda == 'summoned')
+local out = nil
+chooser.visible = function(key, purpose) return vis.allowed(vis.mode(settings, key), purpose, key, out) end
+list = keys(chooser:get_player_environments(bars))
+assert(not list.garuda and not list.ifrit, 'no summon out: both gone')
+out = 'garuda'
+list = keys(chooser:get_player_environments(bars)); cycle = keys(chooser:get_player_environments(bars, 'cycle'))
+assert(list.garuda and cycle.garuda and not list.ifrit and not cycle.ifrit, 'Garuda out: only Garuda listed and cycled')
+print('Set visibility: summoned mode;')
 print('Set visibility: saved string, ability default, own entry wins, chooser/cycle filtering, D-pad and trigger cycling skip hidden sets, edit menu lists all.')

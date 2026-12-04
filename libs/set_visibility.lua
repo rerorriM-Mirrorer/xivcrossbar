@@ -2,12 +2,14 @@
 --   shown   : everywhere (default for ordinary sets)
 --   chooser : in the Options chooser (and its D-pad), skipped by trigger cycling
 --   hidden  : in neither; Switch slots, avatar sets and //xb bar still reach it
+--   summoned: like shown while the summon it is named for is out, else hidden
+--             (A 2026-12-04: Garuda's set in the chooser and cycling only with Garuda out)
 -- Auto-made ability sets (libs/job_crossbars, //xb jobsets) are hidden unless
 -- HideAbilitySets is off or the set has its own entry.
 -- Saved as one string, SetVisibility = "white-magic:shown,ifrit:chooser", so odd
 -- set names never become config/XML keys.
 local M={}
-M.modes={shown=true,chooser=true,hidden=true}
+M.modes={shown=true,chooser=true,hidden=true,summoned=true}
 
 function M.parse(text)
     local out={}
@@ -36,7 +38,12 @@ function M.mode(settings,key)
 end
 
 -- purpose: 'chooser' (Options list and its D-pad) or 'cycle' (L2>L1 / R2>R1).
-function M.allowed(mode,purpose)
+-- key/summon only matter for summoned: summon = key of the avatar or spirit out
+-- now (libs/pet_actions.summon_key), nil when none.
+function M.allowed(mode,purpose,key,summon)
+    if mode=='summoned' then
+        return summon~=nil and (tostring(key or ''):lower():gsub('[^%w]',''))==summon
+    end
     if mode=='hidden' then return false end
     if mode=='chooser' then return purpose~='cycle' end
     return true

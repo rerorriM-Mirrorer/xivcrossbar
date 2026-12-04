@@ -940,7 +940,13 @@ function initialize(server_id, expected_name, expected_id)
     env_chooser.visible = function(key, purpose)
         if action_binder and not action_binder.is_hidden then return true end
         local set_visibility = require('libs/set_visibility')
-        return set_visibility.allowed(set_visibility.mode(settings, key), purpose)
+        local mode = set_visibility.mode(settings, key)
+        local summon
+        if mode == 'summoned' then
+            local pet = windower.ffxi.get_mob_by_target('pet')
+            summon = pet and (pet.hpp == nil or pet.hpp > 0) and require('libs/pet_actions').summon_key(pet.name) or nil
+        end
+        return set_visibility.allowed(mode, purpose, key, summon)
     end
     env_chooser:set_anchor(ui:get_set_chooser_anchor())
     gamepad_converter:setup(theme_options.button_layout)
@@ -1667,7 +1673,8 @@ windower.register_event('addon command', function(command, ...)
         return
     elseif command == 'sethide' then
         -- A (2026-12-03): sethide | sethide abilities on|off |
-        -- sethide <set> hidden|chooser|shown|default (set names may have spaces).
+        -- sethide <set> hidden|chooser|shown|summoned|default (set names may have spaces).
+        -- sethide avatars <mode>: every avatar/spirit-named set in this job.
         local set_visibility = require('libs/set_visibility')
         local args = {...}
         local mode = args[#args] and tostring(args[#args]):lower() or nil
@@ -1683,7 +1690,20 @@ windower.register_event('addon command', function(command, ...)
             end
             say('Ability sets ' .. (settings.HideAbilitySets == false and 'SHOWN' or 'HIDDEN') .. ' by default. '
                 .. (#lines > 0 and ('This job: ' .. table.concat(lines, ', ') .. '.') or 'Every set in this job is shown.'))
-            say('Use //xb sethide <set> hidden|chooser|shown|default, or //xb sethide abilities on|off.')
+            say('Use //xb sethide <set> hidden|chooser|shown|summoned|default, //xb sethide avatars <mode>, or //xb sethide abilities on|off.')
+            return
+        end
+        if #args == 2 and tostring(args[1]):lower() == 'avatars' and (set_visibility.modes[mode] or mode == 'default') then
+            local pets = require('libs/pet_actions')
+            local names = {}
+            for key in pairs(player.hotbar or {}) do
+                if pets.summon_key(key) then set_visibility.set(settings, key, mode); names[#names + 1] = key end
+            end
+            table.sort(names)
+            config.save(settings)
+            ui_dirty = true
+            say(#names > 0 and ('Avatar/spirit sets ' .. mode .. ': ' .. table.concat(names, ', ') .. '.')
+                or 'No avatar or spirit sets in this job.')
             return
         end
         if #args == 2 and tostring(args[1]):lower() == 'abilities' and (mode == 'on' or mode == 'off') then
@@ -1694,7 +1714,7 @@ windower.register_event('addon command', function(command, ...)
             return
         end
         if #args < 2 or not (set_visibility.modes[mode] or mode == 'default') then
-            chat_format.say(123, '[XIVCrossbar] Use //xb sethide <set> hidden|chooser|shown|default, or //xb sethide abilities on|off.')
+            chat_format.say(123, '[XIVCrossbar] Use //xb sethide <set> hidden|chooser|shown|summoned|default, //xb sethide avatars <mode>, or //xb sethide abilities on|off.')
             return
         end
         local key = kebab_casify(table.concat(args, ' ', 1, #args - 1))
@@ -1704,7 +1724,8 @@ windower.register_event('addon command', function(command, ...)
         local now = set_visibility.mode(settings, key)
         local where = ({hidden = 'hidden from the set chooser and trigger cycling',
             chooser = 'in the set chooser only, skipped by trigger cycling',
-            shown = 'shown everywhere'})[now]
+            shown = 'shown everywhere',
+            summoned = 'in the set chooser and trigger cycling only while that summon is out'})[now]
         say(key .. ': ' .. where .. '.' .. ((player.hotbar and not player.hotbar[key]) and ' (No set by that name in this job.)' or ''))
         return
     elseif command == 'basicset' or command == 'sharedset' then
