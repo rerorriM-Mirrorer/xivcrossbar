@@ -1076,6 +1076,12 @@ Rage, Ward, Pet and so on) are hidden unless you show them.
 //xb sethide lists this job; //xb sethide <set> hidden|chooser|shown|default;
 //xb sethide abilities on|off. Lua simulation only; live testing pending.
 
+2026-12-04: Summoned sets. //xb sethide <set> summoned keeps an avatar's or
+spirit's set in the set chooser and L2>L1 / R2>R1 cycling only while that
+summon is out, and hides it otherwise. //xb sethide avatars <mode> sets every
+avatar and spirit set in the job at once. Lua simulation only; live testing
+pending.
+
 2026-11-21: Default-set text covers. In the menu, a slot that shows an action
 inherited from a default set now says which one in amber text with a black
 outline, centred like a recast timer: ALL (All Jobs Default), JOB (Job

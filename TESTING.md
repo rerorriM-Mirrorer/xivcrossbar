@@ -1,3 +1,20 @@
+## Current Development Status — 2026-12-04 (America/Chicago), summoned sets
+
+**Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/summoned-sets-20261204` (from `feat/set-visibility-20261203@f8d13ae`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203@1eed85b` -> `feat/set-visibility-20261203@f8d13ae` -> `feat/summoned-sets-20261204`. installed_base: `f8d13ae` (Live: A ran Test8; avatar release returns work, set chooser hiding works well).
+
+**Request (A, 2026-12-04):** on SMN, keep the current avatar's set in the chooser and cycling, but only while that avatar is out.
+
+**Changes (Verified, read this session)**
+- `libs/set_visibility.lua`: new mode `summoned`; `allowed(mode, purpose, key, summon)` true for summoned only when the set key (non-alphanumerics dropped) equals the summon out now.
+- `xivcrossbar.lua`: `env_chooser.visible` reads the pet (`get_mob_by_target('pet')`, hpp > 0, `pet_actions.summon_key`) only for summoned sets. `//xb sethide <set> summoned`; `//xb sethide avatars <mode>` applies a mode to every avatar/spirit set in the job. Version `0.4.0-beta1.20261204.summoned-test9`.
+- `libs/command_help.lua`; `tests/set_visibility.lua` (summoned listing and cycling, dashed names).
+
+**Checks run (host):** Lua 5.1 `loadstring` (lupa) on changed .lua: OK. `python3 tests/run_lua.py tests/<each>.lua`: 84 pass, `profile_lifecycle` fails (KNOWN_FAILS).
+
+**Live (A, Test8):** avatar release/death return to job-default works; set chooser hiding works well. **Pending:** Test9 checklist. **Next:** R1+touchpad `input /heal`; L2+R2+Share/Options jump sets.
+
+---
+
 ## Current Development Status — 2026-12-04 (America/Chicago), hide sets from chooser and cycling
 
 **Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/set-visibility-20261203` (from `feat/avatar-sets-20261203@1eed85b`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203@1eed85b` -> `feat/set-visibility-20261203`. installed_base: `4794fb5` (Live: Test4). Test5-7 install not confirmed, so Test8 is cumulative since `4794fb5`.
