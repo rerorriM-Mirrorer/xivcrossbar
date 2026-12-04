@@ -1082,6 +1082,11 @@ summon is out, and hides it otherwise. //xb sethide avatars <mode> sets every
 avatar and spirit set in the job at once. Lua simulation only; live testing
 pending.
 
+2026-12-04: Set chooser jumps. While holding Options (set chooser open), L2
+jumps straight to All Jobs Default (ALL) and L1 to Job Default (JOB). Nothing
+else fires from those presses. //xb chooserjumps on|off. Lua simulation only;
+live testing pending.
+
 2026-11-21: Default-set text covers. In the menu, a slot that shows an action
 inherited from a default set now says which one in amber text with a black
 outline, centred like a recast timer: ALL (All Jobs Default), JOB (Job

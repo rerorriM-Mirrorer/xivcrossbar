@@ -1,3 +1,20 @@
+## Current Development Status — 2026-12-04 (America/Chicago), set chooser jumps
+
+**Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/chooser-jumps-20261204` (from `feat/summoned-sets-20261204@d93cdab`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203@1eed85b` -> `feat/set-visibility-20261203@f8d13ae` -> `feat/summoned-sets-20261204@d93cdab` -> `feat/chooser-jumps-20261204`. installed_base: `f8d13ae` (Live: Test8). Test9 install not confirmed, so Test10 is cumulative since `f8d13ae`.
+
+**Request (A, 2026-12-04):** holding Options for the set chooser, L2 jumps to All Jobs Default (ALL), L1 to Job Default. Later maybe R2 -> JOB/SUB (key `default`) and other combos. Replaces the earlier L2+R2+Share/Options idea.
+
+**Changes (Verified, read this session)**
+- `libs/chooser_jumps.lua` (new): `map` {87 L2 -> all-jobs-default, 89 L1 -> job-default}; `target(dik, hotbar)` nil (not a jump), false (set missing), or key.
+- `xivcrossbar.lua` `route_controller_message`: after the Trust-menu priority line, with `set_chooser_button_down` and the chooser showing, a jump press calls `select_chooser_environment` and is claimed (`chooser_jump_claimed`); its release is swallowed. Works in the edit-menu chooser too (Inferred). `//xb chooserjumps on|off` (ChooserJumps, default on). Version `0.4.0-beta1.20261204.chooserjumps-test10`.
+- `libs/command_help.lua`; `tests/chooser_jumps.lua` (drives the real route with an Options-held stub).
+
+**Checks run (host):** Lua 5.1 `loadstring` (lupa) on changed .lua: OK. `python3 tests/run_lua.py tests/<each>.lua`: 85 pass, `profile_lifecycle` fails (KNOWN_FAILS).
+
+**Live:** none. **Pending:** Test10 checklist (and Test9). **Next:** R1+touchpad `input /heal`; maybe Options+R2 -> JOB/SUB.
+
+---
+
 ## Current Development Status — 2026-12-04 (America/Chicago), summoned sets
 
 **Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/summoned-sets-20261204` (from `feat/set-visibility-20261203@f8d13ae`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203@1eed85b` -> `feat/set-visibility-20261203@f8d13ae` -> `feat/summoned-sets-20261204`. installed_base: `f8d13ae` (Live: A ran Test8; avatar release returns work, set chooser hiding works well).
