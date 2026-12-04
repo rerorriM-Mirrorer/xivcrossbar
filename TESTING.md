@@ -1,3 +1,25 @@
+## Current Development Status — 2026-12-03 (America/Chicago), avatar sets follow the summon
+
+**Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/avatar-sets-20261203` (from `feat/edit-transition-20261121@1493bd8`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203`. installed_base: `4794fb5` (Live: Test4). Test5/Test6 install not confirmed, so Test7 is cumulative since `4794fb5` and includes Test5 and Test6.
+
+**Request (A, 2026-12-03):** as SMN, releasing an avatar or the avatar dying always returns to the SMN set (job-default); switch to an avatar set only once the summon is confirmed out; releasing a spirit counts too. A keeps Basic hidden and plays from job-default or job/sub default.
+
+**Changes (Verified, read this session)**
+- `libs/avatar_sets.lua` (new): `step()` takes the summon out now (pet key or ''), hotbar, active set, context (id:main:sub), blocked, holding, return_set; returns the set to switch to. Summon appears -> set whose name matches it (case/space/dash ignored), if any. Summon gone for `return_delay` -> `return_target` (AvatarReturnSet, then job-default, then default), even when the summon had no set. Held while a summon swap is pending; deferred while blocked; context change forgets the old pet.
+- `libs/pet_actions.lua`: `summon_key(name)` (avatar or spirit key, else nil).
+- `xivcrossbar.lua`: `avatar_sets_tick()` in prerender every .1 s (pet from `get_mob_by_target('pet')`, hpp > 0); blocked = `crossbar_menu_open()`; holding = `player.summon_swap.pending`; switch via `set_active_environment` (normal set-switch cue and rumble), clears a temporary Switch-slot return, diagnose line `AVATARSET`. `//xb avatarsets on|off | return <set> | delay <0-5>`; settings `AvatarSets`, `AvatarReturnSet`, `AvatarReturnDelay`. Version `0.4.0-beta1.20261203.avatarsets-test7`.
+- `player.lua`: the old switch-on-cast for summon spells runs only when AvatarSets is off.
+- `libs/command_help.lua`: avatarsets line.
+- Tests: `tests/avatar_sets.lua` (confirmed summon switch, grace, swap hold and cancel, spirit, death, setless avatar, menu deferral, manual change still returns, return set and fallback, job change).
+
+**Tunables:** `avatar_sets.return_delay` .3 s (AvatarReturnDelay), `avatar_sets.return_set` job-default (AvatarReturnSet), tick .1 s. Toggle AvatarSets default ON.
+
+**Checks run (host):** Lua 5.1 `loadstring` (lupa) on xivcrossbar.lua, player.lua, libs/avatar_sets.lua, libs/pet_actions.lua, libs/command_help.lua, tests/avatar_sets.lua: OK. `python3 tests/run_lua.py tests/<each>.lua`: 83 pass, `profile_lifecycle` fails (KNOWN_FAILS).
+
+**Live:** none. **Pending:** Test7 checklist (plus Test5/Test6 if not yet run). **Next:** A and Claude discuss part 2, hiding sets from the set chooser or from L2>L1 / R2>R1 cycling; then R1+touchpad `input /heal`.
+
+---
+
 ## Current Development Status — 2026-11-22 (America/Chicago), selected-slot breath
 
 **Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/edit-transition-20261121`, on `c14081d`. STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121`. installed_base: `4794fb5` (Live: Test4). Test5 delivered, install not confirmed, so Test6 is cumulative since `4794fb5` and includes all of Test5.

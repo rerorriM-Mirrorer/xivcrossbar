@@ -1057,6 +1057,16 @@ breath every 2.4 s, up to +45 alpha), starting from the plain glow each time
 you choose a slot. Every other slot stays steady. //xb editbreath on|off, or
 //xb editbreath <seconds> [alpha]. Lua simulation only; live testing pending.
 
+2026-12-03: The set follows your avatar. As SMN (or any job with a summon),
+the crossbar switches to the set named for an avatar or spirit only once it is
+actually out, not when you start casting, so an interrupted summon leaves the
+bar alone. When it is released or dies, the bar goes back to Job Default
+(after .3 s, so swapping Ifrit for Garuda does not bounce through it). This
+happens even if that summon had no set of its own. Menus and the set chooser
+are never switched under you; the change waits until they close.
+//xb avatarsets on|off | return <set> | delay <seconds>. With it off, the old
+switch-on-cast comes back. Lua simulation only; live testing pending.
+
 2026-11-21: Default-set text covers. In the menu, a slot that shows an action
 inherited from a default set now says which one in amber text with a black
 outline, centred like a recast timer: ALL (All Jobs Default), JOB (Job
