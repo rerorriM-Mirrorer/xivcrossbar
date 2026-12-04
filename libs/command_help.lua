@@ -17,6 +17,7 @@ local topics = {
         {'jobsets', 'Create missing category sets for the current job combination.'},
         {'sethide [<set> hidden|chooser|shown|summoned|default]', 'Hide a set from the set chooser and trigger cycling, keep it in the chooser only, or show it only while its summon is out (saved). No argument lists this job.'},
         {'sethide avatars <mode>', 'Apply a sethide mode to every avatar/spirit set in this job.'},
+        {'chooserjumps [on|off]', 'Holding Options: L2 jumps to All Jobs Default, L1 to Job Default (on by default; saved).'},
         {'sethide abilities on|off', 'Auto-made ability sets (jobsets) hidden by default; on unless turned off.'},
         {'avatarsets [on|off] | return <set> | delay <s>', 'The set follows the avatar or spirit once it is out; release or death returns to job-default (saved).'},
     },

@@ -1846,6 +1846,16 @@ windower.register_event('addon command', function(command, ...)
             tostring(ui.label_menu_lift), ui.edit_glow_enabled and 'ON' or 'OFF', tostring(ui.edit_glow_alpha)))
         ui_dirty = true
         return
+    elseif command == 'chooserjumps' then
+        -- A (2026-12-04): Options held + L2 -> ALL, + L1 -> JOB. chooserjumps on|off.
+        local mode = type((...)) == 'string' and (...):lower() or nil
+        if mode == 'on' or mode == 'off' then settings.ChooserJumps = mode == 'on'
+        elseif mode == nil then settings.ChooserJumps = settings.ChooserJumps == false
+        else chat_format.say(123, '[XIVCrossbar] Use //xb chooserjumps [on|off].'); return end
+        config.save(settings)
+        chat_format.say(207, '[XIVCrossbar] Set chooser jumps (hold Options: L2 = All Jobs Default, L1 = Job Default): '
+            .. (settings.ChooserJumps == false and 'OFF' or 'ON') .. '.')
+        return
     elseif command == 'avatarsets' then
         -- A (2026-12-03): avatarsets on|off | return <set> | delay <seconds 0-5>.
         local mode = type((...)) == 'string' and (...):lower() or nil
@@ -2628,6 +2638,7 @@ local keys = {
 
 -- Port the personal branch's early Options handoff, retaining public rendering.
 local set_chooser_button_down = false
+local chooser_jump_claimed = {} -- A (2026-12-04): L2/L1 presses used as chooser jumps
 local chooser_previous_environment
 local function finish_set_chooser(cancel)
     if cancel then
@@ -3071,6 +3082,21 @@ local function route_controller_message(dik, pressed, chord, seq, handoff_press)
         return 'extra-observe',context
     end
     if gamepad_state.trust_menu_live and pressed then return 'trust-menu-priority',context end
+    -- A (2026-12-04): holding Options (set chooser up), L2 jumps to All Jobs
+    -- Default (ALL) and L1 to Job Default (JOB). The release is swallowed too.
+    local jump = require('libs/chooser_jumps')
+    if not pressed and chooser_jump_claimed and chooser_jump_claimed[dik] then
+        chooser_jump_claimed[dik] = nil
+        return 'chooser-jump-release',context
+    end
+    if pressed and chooser_jump_claimed and settings.ChooserJumps ~= false and set_chooser_button_down and env_chooser:is_showing() then
+        local target = jump.target(dik, player.hotbar)
+        if target ~= nil then
+            chooser_jump_claimed[dik] = true
+            if target then select_chooser_environment(target) end
+            return 'chooser-jump',context
+        end
+    end
     -- Balloon cannot see controller buttons (Windower has no gamepad event).
     -- During an NPC event, tell it the confirm button was pressed so it hides
     -- its continue prompt like keyboard Enter. Notice only: FFXI still gets the
