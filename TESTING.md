@@ -1,3 +1,21 @@
+## Current Development Status — 2026-12-13 (America/Chicago), Options jumps both orders + touchpad heal
+
+**Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/options-jumps-20261213` (from `feat/chooser-jumps-20261204@ba08ae4`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203@1eed85b` -> `feat/set-visibility-20261203@f8d13ae` -> `feat/summoned-sets-20261204@d93cdab` -> `feat/chooser-jumps-20261204@ba08ae4` -> `feat/options-jumps-20261213`. installed_base: `ba08ae4` (Live: A's status line reads chooserjumps-test10; Options+L2 ALL and Options+L1 JOB confirmed good 2026-12-13).
+
+**Request (A, 2026-12-13):** jumps work in either order; Options+R2 -> JOB/SUB (`default`); Options+R1 -> last set in the list for now. R1+touchpad toggles /heal; L1+R1+touchpad group heal toggle.
+
+**Changes (Verified, read this session)**
+- `libs/chooser_jumps.lua`: map adds 88 R2 -> `default`, 90 R1 -> `@last` (last real chooser entry, Add New Set skipped); `held(down)` = the single jump button held; `options` = 68.
+- `xivcrossbar.lua` `route_controller_message`: Options-first jumps pass the chooser list for `@last`. New trigger-first path: Options down with exactly one of L2/R2/L1/R1 held (context gameplay/crossbar, focus, chooser closed) sets that set directly without opening the chooser; Options press/release swallowed. The held trigger's own press already happened (R1/L1 targeting may fire first; Inferred).
+- Touchpad: R1+touchpad -> `input /heal`; L1+R1+touchpad -> `send @all input /heal on|off` (off when this character's status is 33 resting). Same guards as the L1 map toggle (works in chat/menus, not setup/login; no slot buttons/L2/R2/Share/Options held). Personal setting `TouchpadHeal` (Me preset on; nil counts as on; `//xb me heal on|off`); touchpad capture bit now also set for heal. `libs/heal_toggle.lua` (new).
+- Version `0.4.0-beta1.20261213.optionsjumps-test11`. README, command_help.
+
+**Checks run (host):** Lua 5.1 `loadstring` (lupa) on changed .lua: OK. `python3 tests/run_lua.py tests/<each>.lua`: 86 pass, `profile_lifecycle` fails (KNOWN_FAILS). New/updated: `tests/chooser_jumps.lua`, `tests/heal_toggle.lua`, `tests/command_returns.lua`.
+
+**Live:** none. **Pending:** Test11 checklist; `/heal on|off` argument acceptance (Inferred); Send addon loaded on all clients (Inferred). **Next:** L1/R1+PS window next/previous (AHK); Blood Pact auto-summon; mute logout/shutdown toggles (design first).
+
+---
+
 ## Current Development Status — 2026-12-04 (America/Chicago), set chooser jumps
 
 **Repo/branch:** `rerorriM-Mirrorer/xivcrossbar` `feat/chooser-jumps-20261204` (from `feat/summoned-sets-20261204@d93cdab`). STACK: `feat/set-switch-flash-20261121@aa01545` -> `feat/text-covers-20261121@a67d78e` -> `feat/edit-transition-20261121@1493bd8` -> `feat/avatar-sets-20261203@1eed85b` -> `feat/set-visibility-20261203@f8d13ae` -> `feat/summoned-sets-20261204@d93cdab` -> `feat/chooser-jumps-20261204`. installed_base: `f8d13ae` (Live: Test8). Test9 install not confirmed, so Test10 is cumulative since `f8d13ae`.

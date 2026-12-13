@@ -2,7 +2,7 @@
 local jumps=require('libs/chooser_jumps')
 local bars={['all-jobs-default']={},['job-default']={},default={},garuda={}}
 assert(jumps.target(87,bars)=='all-jobs-default' and jumps.target(89,bars)=='job-default')
-assert(jumps.target(88,bars)==nil and jumps.target(90,bars)==nil and jumps.target(63,bars)==nil)
+assert(jumps.target(63,bars)==nil,'face buttons are not jumps')
 assert(jumps.target(87,{['job-default']={}})==false,'missing set: claimed, no change')
 
 local presets=require('libs/settings_presets')
@@ -48,3 +48,31 @@ settings.ChooserJumps=false;options_down,showing=true,true
 route(87,true);route(87,false)
 assert(#chosen==2,'ChooserJumps off: no jump')
 print('Chooser jumps: Options+L2 to ALL, Options+L1 to JOB, releases swallowed, nothing reaches the crossbar, off switch passed.')
+
+-- A (2026-12-13): R2 -> JOB/SUB, R1 -> last chooser set; trigger-first order.
+local list={{key='all-jobs-default'},{key='job-default'},{key='default'},{key='garuda'},{key='add-new-set'}}
+assert(jumps.target(88,bars,list)=='default')
+assert(jumps.target(90,bars,list)=='garuda','R1: last real set, Add New Set skipped')
+assert(jumps.target(90,{},{{key='add-new-set'}})==false)
+assert(jumps.held({[87]=true})==87 and jumps.held({[87]=true,[89]=true})==nil and jumps.held({})==nil)
+settings.ChooserJumps=nil
+env.env_chooser.get_player_environments=function()return list end
+options_down,showing=false,false
+player.hotbar_settings.active_environment='garuda'
+transport:reset()
+assert(route(88,true)~='chooser-jump','R2 alone is a normal trigger')
+assert(transport.down[88],'R2 held')
+assert(route(68,true)=='chooser-jump-held' and player.hotbar_settings.active_environment=='default','R2 then Options -> JOB/SUB')
+assert(route(68,false)=='chooser-jump-release','Options release swallowed')
+route(88,false)
+route(90,true)
+assert(route(68,true)=='chooser-jump-held' and player.hotbar_settings.active_environment=='garuda','R1 then Options -> last set')
+route(68,false);route(90,false)
+-- Options-first: R2 / R1 while the chooser is up.
+options_down,showing=true,true
+assert(route(88,true)=='chooser-jump' and chosen[#chosen]=='default')
+route(88,false)
+assert(route(90,true)=='chooser-jump' and chosen[#chosen]=='garuda')
+route(90,false)
+options_down,showing=false,false
+print('Chooser jumps 2: R2 JOB/SUB, R1 last set, trigger-first order, Options release swallowed passed.')

@@ -2,7 +2,7 @@
 _addon.name = 'XIVCrossbar' -- based on Edeon's XIV Hotbar
 _addon.author = 'Aliekber, various friendly neighborhood modders'
 -- Credit goes to: Aeliya, BlueSummersC, FionaBrightgrass, GrayFox2510, Icydeath, qEagleStrikerp, Sylvebits, XerevNonori
-_addon.version = '0.4.0-beta1.20261204.chooserjumps-test10'
+_addon.version = '0.4.0-beta1.20261213.optionsjumps-test11'
 _addon.language = 'english'
 _addon.commands = {'xivcrossbar', 'xb', 'xcb'}
 
@@ -3079,6 +3079,21 @@ local function route_controller_message(dik, pressed, chord, seq, handoff_press)
             if not blocked and not settings.InputTest then windower.send_command('toggle ffxidb') end
             return 'personal-map-toggle',context
         end
+        -- A (2026-12-13): R1+touchpad toggles /heal on this character;
+        -- L1+R1+touchpad toggles it on every client (Send addon, @all),
+        -- on or off for all together, decided by this character's state.
+        if pressed and dik==203 and personal.Enabled and personal.TouchpadHeal~=false and native_gamepad.extra_revision==1
+            and context~='setup' and context~='login' and windower.has_focus() and info
+            and transport.down[90] and not transport.down[87] and not transport.down[88]
+            and not transport.down[67] and not transport.down[68] then
+            local blocked=false
+            for slot_dik=59,66 do if transport.down[slot_dik] then blocked=true end end
+            local group=transport.down[89]
+            if not blocked and not settings.InputTest then
+                windower.send_command(require('libs/heal_toggle').command(group, windower.ffxi.get_player()))
+            end
+            return group and 'personal-group-heal' or 'personal-heal',context
+        end
         return 'extra-observe',context
     end
     if gamepad_state.trust_menu_live and pressed then return 'trust-menu-priority',context end
@@ -3090,11 +3105,27 @@ local function route_controller_message(dik, pressed, chord, seq, handoff_press)
         return 'chooser-jump-release',context
     end
     if pressed and chooser_jump_claimed and settings.ChooserJumps ~= false and set_chooser_button_down and env_chooser:is_showing() then
-        local target = jump.target(dik, player.hotbar)
+        local target = jump.target(dik, player.hotbar, env_chooser:get_player_environments(player.hotbar, 'chooser'))
         if target ~= nil then
             chooser_jump_claimed[dik] = true
             if target then select_chooser_environment(target) end
             return 'chooser-jump',context
+        end
+    end
+    -- A (2026-12-13): the other order too. One trigger/shoulder already held,
+    -- then Options: jump straight to that set without opening the chooser.
+    -- The Options press and release are swallowed; the held button stays
+    -- normal (its own press already happened, e.g. R1 target cycling).
+    if pressed and dik == jump.options and chooser_jump_claimed and settings.ChooserJumps ~= false
+        and not set_chooser_button_down and not env_chooser:is_showing() and windower.has_focus()
+        and (context == 'gameplay' or context == 'crossbar') then
+        local held = jump.held(transport.down)
+        if held then
+            local target = jump.target(held, player.hotbar, env_chooser:get_player_environments(player.hotbar, 'chooser'))
+            chooser_jump_claimed[dik] = true
+            if target and target ~= player.hotbar_settings.active_environment then set_active_environment(target) end
+            ui_dirty = true
+            return 'chooser-jump-held',context
         end
     end
     -- Balloon cannot see controller buttons (Windower has no gamepad event).
@@ -3469,7 +3500,7 @@ do
             local eligible=(context==1 or (context==2 and not gamepad_mapper.is_showing)) and info
             local typing=info and (info.chat_open or action_binder:is_capturing_text() or env_chooser.capturing)
             local extra_mask=eligible and ((personal.CameraZoom and not typing and (2^19+2^21) or 0)
-                +(personal.TouchpadMap and 2^17 or 0)) or 0
+                +((personal.TouchpadMap or (personal.Enabled and personal.TouchpadHeal~=false)) and 2^17 or 0)) or 0
             native_gamepad.extra_capture(0,extra_mask)
         end
         generation=native_gamepad.poll((personal_sets and 0x4000000 or 0) + (handoff and 0x2000000 or 0) + context + (targeting and 0x100 or 0) + banks*0x200

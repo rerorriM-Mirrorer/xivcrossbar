@@ -1082,6 +1082,14 @@ summon is out, and hides it otherwise. //xb sethide avatars <mode> sets every
 avatar and spirit set in the job at once. Lua simulation only; live testing
 pending.
 
+2026-12-13: More chooser jumps, either order. Options plus L2 = ALL, L1 = Job
+Default, R2 = JOB/SUB (the job/subjob Default set), R1 = the last set in the
+chooser list. Press Options first (chooser opens) or hold the trigger first
+and tap Options (jumps without opening the chooser). Touchpad heal: R1 +
+touchpad toggles /heal; L1 + R1 + touchpad sends /heal on or off to every
+client through the Send addon (off if this character is resting). Me preset;
+//xb me heal on|off. Lua simulation only; live testing pending.
+
 2026-12-04: Set chooser jumps. While holding Options (set chooser open), L2
 jumps straight to All Jobs Default (ALL) and L1 to Job Default (JOB). Nothing
 else fires from those presses. //xb chooserjumps on|off. Lua simulation only;
